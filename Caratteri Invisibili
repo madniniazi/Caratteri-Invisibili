@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="it">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+   
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --accent-1: #6366f1;
+            --accent-2: #8b5cf6;
+            --accent-3: #a855f7;
+            --gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+            --glow: 0 8px 30px rgba(139, 92, 246, 0.2);
+            --border: 1px solid #e2e8f0;
+            --radius: 16px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        , html {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        #app {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 30px;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: var(--text-primary); }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .header-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 36px;
+            box-shadow: var(--glow);
+        }
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+        }
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 40px 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--gradient);
+            border-radius: 4px;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+        .char-card {
+            background: var(--bg-card);
+            border: var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .char-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--gradient);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .char-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+        .char-card:hover::before { opacity: 1; }
+        .char-card:active { transform: scale(0.98); }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        .char-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+        .char-code {
+            font-size: 11px;
+            color: var(--accent-2);
+            background: rgba(139, 92, 246, 0.15);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-family: 'SF Mono', 'Consolas', monospace;
+        }
+        .char-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+        .char-preview {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            border: 1px dashed #cbd5e1;
+        }
+        .char-preview .invisible-box {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(45deg, rgba(139, 92, 246, 0.15) 25%, transparent 25%, transparent 75%, rgba(139, 92, 246, 0.15) 75%),
+                        linear-gradient(45deg, rgba(139, 92, 246, 0.15) 25%, transparent 25%, transparent 75%, rgba(139, 92, 246, 0.15) 75%);
+            background-size: 8px 8px;
+            background-position: 0 0, 4px 4px;
+            border-radius: 4px;
+            border: 1px solid rgba(139, 92, 246, 0.25);
+        }
+        .copy-hint {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--accent-2);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .char-card:hover .copy-hint { opacity: 1; }
+        .generator-section {
+            background: var(--bg-card);
+            border: var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-top: 40px;
+        }
+        .gen-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .gen-desc {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .gen-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .gen-input {
+            flex: 1;
+            min-width: 200px;
+            background: var(--bg-secondary);
+            border: var(--border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .gen-input:focus { border-color: var(--accent-2); }
+        .gen-input::placeholder { color: var(--text-secondary); }
+        .gen-select {
+            background: var(--bg-secondary);
+            border: var(--border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+            min-width: 180px;
+        }
+        .gen-btn {
+            background: var(--gradient);
+            border: none;
+            border-radius: 10px;
+            padding: 14px 28px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .gen-btn:hover { transform: scale(1.02); box-shadow: var(--glow); }
+        .gen-btn:active { transform: scale(0.98); }
+        .gen-output {
+            background: var(--bg-secondary);
+            border: var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .gen-result {
+            flex: 1;
+            font-size: 16px;
+            word-break: break-all;
+            color: var(--text-primary);
+        }
+        .gen-result-placeholder {
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+        .copy-btn {
+            background: rgba(139, 92, 246, 0.2);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            color: var(--accent-2);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .copy-btn:hover { background: rgba(139, 92, 246, 0.3); }
+        .quantity-section {
+            margin-top: 20px;
+        }
+        .quantity-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .quantity-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        .quantity-input {
+            width: 80px;
+            background: var(--bg-secondary);
+            border: var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--text-primary);
+            font-size: 14px;
+            text-align: center;
+            outline: none;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--gradient);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--glow);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 1000;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 40px;
+        }
+        .info-card {
+            background: var(--bg-card);
+            border: var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+        }
+        .info-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+        .info-title {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .info-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .test-visual-box {
+            background: var(--bg-secondary);
+            border: var(--border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 14px;
+        }
+        .test-label {
+            color: var(--text-secondary);
+        }
+        .test-found {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+        .test-found-title {
+            font-weight: 600;
+            color: var(--accent-2);
+            margin-bottom: 6px;
+        }
+        .test-char-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-card);
+            border: var(--border);
+            border-radius: 6px;
+            padding: 4px 10px;
+            margin: 4px 4px 4px 0;
+            font-size: 12px;
+        }
+        .test-char-code {
+            color: var(--accent-2);
+            font-family: monospace;
+        }
+        .test-success {
+            color: #10b981;
+            font-weight: 600;
+        }
+        .test-warning {
+            color: #f59e0b;
+            font-weight: 600;
+        }
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .gen-controls { flex-direction: column; }
+            .gen-input, .gen-select { width: 100%; }
+        }
+    </style>
+
+<div id="app">
+    <a href="https://caratteri-speciali.com/" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Torna al Generatore
+    </a>
+    
+    <div class="header">
+        <div class="header-icon">👻</div>
+        <h1>Caratteri Invisibili</h1>
+        <p class="subtitle">Genera Personaggi invisibili avanzati per username, bio, messaggi e molto altro</p>
+        <div class="nav-links" style="display: flex; gap: 12px; justify-content: center; margin-top: 15px; flex-wrap: wrap;">
+            <a href="https://caratteri-speciali.com/conta-caratteri/" style="color: #8b5cf6; text-decoration: none; padding: 8px 16px; border: 1px solid #8b5cf644; border-radius: 20px; font-size: 13px; transition: all 0.3s; background: rgba(139,92,246,0.05);">Conta Caratteri</a>
+            <a href="https://caratteri-speciali.com/" style="color: #8b5cf6; text-decoration: none; padding: 8px 16px; border: 1px solid #8b5cf644; border-radius: 20px; font-size: 13px; transition: all 0.3s; background: rgba(139,92,246,0.05);">💎 Font Brand</a>
+            <a href="https://caratteri-speciali.com/generatore-di-testo-zalgo/" style="color: #8b5cf6; text-decoration: none; padding: 8px 16px; border: 1px solid #8b5cf644; border-radius: 20px; font-size: 13px; transition: all 0.3s; background: rgba(139,92,246,0.05);">Zalgo Generator</a>
+        </div>
+    </div>
+
+    <div class="generator-section">
+        <h3 class="gen-title">🔧 Generatore Personalizzato</h3>
+        <p class="gen-desc">Crea testo con caratteri invisibili inseriti automaticamente</p>
+        <div class="gen-controls">
+            <input type="text" class="gen-input" id="gen-text" placeholder="Inserisci il tuo testo...">
+            <select class="gen-select" id="gen-type">
+                <option value="zwsp">Zero-Width Space</option>
+                <option value="zwnj">Zero-Width Non-Joiner</option>
+                <option value="zwj">Zero-Width Joiner</option>
+                <option value="wj">Word Joiner</option>
+                <option value="hair">Hair Space</option>
+                <option value="thin">Thin Space</option>
+                <option value="braille">Braille Blank</option>
+                <option value="hangul">Hangul Filler</option>
+            </select>
+            <button class="gen-btn" onclick="generateText()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                Genera
+            </button>
+        </div>
+        <div class="gen-output">
+            <div class="gen-result" id="gen-result">
+                <span class="gen-result-placeholder">Il risultato apparirà qui...</span>
+            </div>
+            <button class="copy-btn" onclick="copyGenerated()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copia
+            </button>
+        </div>
+        <div class="quantity-section">
+            <div class="quantity-row">
+                <span class="quantity-label">Genera solo caratteri invisibili:</span>
+                <input type="number" class="quantity-input" id="qty-input" value="10" min="1" max="1000">
+                <button class="gen-btn" onclick="generateMultiple()">Genera Multipli</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="generator-section" style="margin-top: 20px;">
+        <h3 class="gen-title">🧪 Testa Caratteri Invisibili</h3>
+        <p class="gen-desc">Incolla del testo per verificare se contiene caratteri invisibili</p>
+        <div class="gen-controls">
+            <input type="text" class="gen-input" id="test-input" placeholder="Incolla qui il testo da testare...">
+            <button class="gen-btn" onclick="testInvisible()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                Analizza
+            </button>
+        </div>
+        <div class="gen-output" id="test-output" style="flex-direction: column; align-items: stretch; gap: 12px;">
+            <div class="gen-result-placeholder" id="test-result">Il risultato dell'analisi apparirà qui...</div>
+        </div>
+        <div style="margin-top: 16px;">
+            <div class="gen-desc" style="margin-bottom: 8px;">Oppure verifica visivamente:</div>
+            <div class="test-visual-box" id="test-visual">
+                <span class="test-label">Lunghezza visibile:</span>
+                <span id="visual-length">0</span>
+                <span class="test-label" style="margin-left: 20px;">Lunghezza reale:</span>
+                <span id="real-length">0</span>
+                <span class="test-label" style="margin-left: 20px;">Caratteri nascosti:</span>
+                <span id="hidden-count" style="color: var(--accent-2); font-weight: 700;">0</span>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Caratteri Zero-Width</h2>
+    <div class="cards-grid" id="zero-width-cards"></div>
+
+    <h2 class="section-title">Spazi Speciali</h2>
+    <div class="cards-grid" id="space-cards"></div>
+
+    <h2 class="section-title">Caratteri di Controllo</h2>
+    <div class="cards-grid" id="control-cards"></div>
+
+    <h2 class="section-title">Marcatori Direzionali</h2>
+    <div class="cards-grid" id="directional-cards"></div>
+
+    <h2 class="section-title">Formattazione</h2>
+    <div class="cards-grid" id="formatting-cards"></div>
+
+    <h2 class="section-title">Caratteri Speciali</h2>
+    <div class="cards-grid" id="special-cards"></div>
+
+    <div class="info-cards">
+        <div class="info-card">
+            <div class="info-icon">📱</div>
+            <div class="info-title">Social Media</div>
+            <div class="info-text">Perfetti per bio Instagram, TikTok, Twitter e username unici</div>
+        </div>
+        <div class="info-card">
+            <div class="info-icon">🎮</div>
+            <div class="info-title">Gaming</div>
+            <div class="info-text">Crea nomi invisibili o unici per i tuoi profili di gioco</div>
+        </div>
+        <div class="info-card">
+            <div class="info-icon">💬</div>
+            <div class="info-title">Messaggi</div>
+            <div class="info-text">Invia messaggi vuoti su WhatsApp, Discord e altre app</div>
+        </div>
+        <div class="info-card">
+            <div class="info-icon">🔒</div>
+            <div class="info-title">Privacy</div>
+            <div class="info-text">Nascondi testo o crea watermark invisibili</div>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    Copiato negli appunti!
+</div>
+
+<script>
+const invisibleChars = {
+    zeroWidth: [
+        { name: "Zero-Width Space", code: "U+200B", char: "\u200B", desc: "Lo spazio invisibile più comune e versatile" },
+        { name: "Zero-Width Non-Joiner", code: "U+200C", char: "\u200C", desc: "Previene la legatura tra caratteri adiacenti" },
+        { name: "Zero-Width Joiner", code: "U+200D", char: "\u200D", desc: "Unisce caratteri come nelle emoji composite" },
+        { name: "Word Joiner", code: "U+2060", char: "\u2060", desc: "Impedisce l'interruzione di riga" },
+        { name: "Zero-Width No-Break", code: "U+FEFF", char: "\uFEFF", desc: "BOM - Byte Order Mark invisibile" },
+        { name: "Function Application", code: "U+2061", char: "\u2061", desc: "Operatore matematico invisibile" },
+        { name: "Invisible Times", code: "U+2062", char: "\u2062", desc: "Moltiplicazione implicita invisibile" },
+        { name: "Invisible Separator", code: "U+2063", char: "\u2063", desc: "Separatore di lista invisibile" },
+        { name: "Invisible Plus", code: "U+2064", char: "\u2064", desc: "Addizione implicita invisibile" }
+    ],
+    spaces: [
+        { name: "Space", code: "U+0020", char: "\u0020", desc: "Spazio standard normale" },
+        { name: "No-Break Space", code: "U+00A0", char: "\u00A0", desc: "Spazio non separabile" },
+        { name: "Ogham Space Mark", code: "U+1680", char: "\u1680", desc: "Spazio scrittura Ogham irlandese" },
+        { name: "En Quad", code: "U+2000", char: "\u2000", desc: "Spazio quadrato En" },
+        { name: "Em Quad", code: "U+2001", char: "\u2001", desc: "Spazio quadrato Em" },
+        { name: "En Space", code: "U+2002", char: "\u2002", desc: "Spazio largo quanto la lettera N" },
+        { name: "Em Space", code: "U+2003", char: "\u2003", desc: "Spazio largo quanto la lettera M" },
+        { name: "Three-Per-Em Space", code: "U+2004", char: "\u2004", desc: "Spazio 1/3 di em" },
+        { name: "Four-Per-Em Space", code: "U+2005", char: "\u2005", desc: "Spazio 1/4 di em" },
+        { name: "Six-Per-Em Space", code: "U+2006", char: "\u2006", desc: "Spazio 1/6 di em" },
+        { name: "Figure Space", code: "U+2007", char: "\u2007", desc: "Larghezza di una cifra" },
+        { name: "Punctuation Space", code: "U+2008", char: "\u2008", desc: "Larghezza di un punto" },
+        { name: "Thin Space", code: "U+2009", char: "\u2009", desc: "Spazio sottile (1/5 di em)" },
+        { name: "Hair Space", code: "U+200A", char: "\u200A", desc: "Lo spazio più sottile disponibile" },
+        { name: "Narrow No-Break Space", code: "U+202F", char: "\u202F", desc: "Spazio stretto non separabile" },
+        { name: "Medium Math Space", code: "U+205F", char: "\u205F", desc: "Spazio matematico medio" },
+        { name: "Ideographic Space", code: "U+3000", char: "\u3000", desc: "Spazio per caratteri asiatici" }
+    ],
+    control: [
+        { name: "Character Tabulation", code: "U+0009", char: "\u0009", desc: "Tabulazione orizzontale" },
+        { name: "Line Feed", code: "U+000A", char: "\u000A", desc: "Nuova riga" },
+        { name: "Line Tabulation", code: "U+000B", char: "\u000B", desc: "Tabulazione verticale" },
+        { name: "Form Feed", code: "U+000C", char: "\u000C", desc: "Nuova pagina" },
+        { name: "Carriage Return", code: "U+000D", char: "\u000D", desc: "Ritorno a capo" },
+        { name: "Soft Hyphen", code: "U+00AD", char: "\u00AD", desc: "Trattino condizionale invisibile" },
+        { name: "Combining Grapheme Joiner", code: "U+034F", char: "\u034F", desc: "Unisce grafemi senza effetto visivo" },
+        { name: "Arabic Letter Mark", code: "U+061C", char: "\u061C", desc: "Marcatore lettera araba" },
+        { name: "Hangul Choseong Filler", code: "U+115F", char: "\u115F", desc: "Riempitivo consonante Hangul" },
+        { name: "Hangul Jungseong Filler", code: "U+1160", char: "\u1160", desc: "Riempitivo vocale Hangul" },
+        { name: "Khmer Vowel Inherent AQ", code: "U+17B4", char: "\u17B4", desc: "Vocale Khmer inerente AQ" },
+        { name: "Khmer Vowel Inherent AA", code: "U+17B5", char: "\u17B5", desc: "Vocale Khmer inerente AA" },
+        { name: "Mongolian Free Var Sel 1", code: "U+180B", char: "\u180B", desc: "Selettore variazione mongolo 1" },
+        { name: "Mongolian Free Var Sel 2", code: "U+180C", char: "\u180C", desc: "Selettore variazione mongolo 2" },
+        { name: "Mongolian Free Var Sel 3", code: "U+180D", char: "\u180D", desc: "Selettore variazione mongolo 3" },
+        { name: "Mongolian Vowel Sep", code: "U+180E", char: "\u180E", desc: "Separatore vocale mongolo" }
+    ],
+    directional: [
+        { name: "Left-to-Right Mark", code: "U+200E", char: "\u200E", desc: "Marcatore direzione testo LTR" },
+        { name: "Right-to-Left Mark", code: "U+200F", char: "\u200F", desc: "Marcatore direzione testo RTL" },
+        { name: "Left-to-Right Embedding", code: "U+202A", char: "\u202A", desc: "Incorporamento LTR" },
+        { name: "Right-to-Left Embedding", code: "U+202B", char: "\u202B", desc: "Incorporamento RTL" },
+        { name: "Pop Directional Formatting", code: "U+202C", char: "\u202C", desc: "Fine formattazione direzionale" },
+        { name: "Left-to-Right Override", code: "U+202D", char: "\u202D", desc: "Sovrascrittura LTR" },
+        { name: "Right-to-Left Override", code: "U+202E", char: "\u202E", desc: "Sovrascrittura RTL" },
+        { name: "Left-to-Right Isolate", code: "U+2066", char: "\u2066", desc: "Isolamento LTR" },
+        { name: "Right-to-Left Isolate", code: "U+2067", char: "\u2067", desc: "Isolamento RTL" },
+        { name: "First Strong Isolate", code: "U+2068", char: "\u2068", desc: "Primo isolamento forte" },
+        { name: "Pop Directional Isolate", code: "U+2069", char: "\u2069", desc: "Fine isolamento direzionale" }
+    ],
+    formatting: [
+        { name: "Line Separator", code: "U+2028", char: "\u2028", desc: "Separatore di riga Unicode" },
+        { name: "Paragraph Separator", code: "U+2029", char: "\u2029", desc: "Separatore di paragrafo Unicode" },
+        { name: "Inhibit Symmetric Swapping", code: "U+206A", char: "\u206A", desc: "Inibisce scambio simmetrico" },
+        { name: "Activate Symmetric Swapping", code: "U+206B", char: "\u206B", desc: "Attiva scambio simmetrico" },
+        { name: "Inhibit Arabic Form Shaping", code: "U+206C", char: "\u206C", desc: "Inibisce forma araba" },
+        { name: "Activate Arabic Form Shaping", code: "U+206D", char: "\u206D", desc: "Attiva forma araba" },
+        { name: "National Digit Shapes", code: "U+206E", char: "\u206E", desc: "Forme cifre nazionali" },
+        { name: "Nominal Digit Shapes", code: "U+206F", char: "\u206F", desc: "Forme cifre nominali" }
+    ],
+    special: [
+        { name: "Braille Pattern Blank", code: "U+2800", char: "\u2800", desc: "Pattern Braille vuoto - molto utile" },
+        { name: "Hangul Filler", code: "U+3164", char: "\u3164", desc: "Riempitivo Hangul coreano" },
+        { name: "Halfwidth Hangul Filler", code: "U+FFA0", char: "\uFFA0", desc: "Riempitivo Hangul mezza larghezza" },
+        { name: "Interlinear Annotation Anchor", code: "U+FFF9", char: "\uFFF9", desc: "Ancora annotazione interlineare" },
+        { name: "Interlinear Annotation Sep", code: "U+FFFA", char: "\uFFFA", desc: "Separatore annotazione" },
+        { name: "Interlinear Annotation Term", code: "U+FFFB", char: "\uFFFB", desc: "Terminatore annotazione" },
+        { name: "Object Replacement", code: "U+FFFC", char: "\uFFFC", desc: "Segnaposto per oggetti" },
+        { name: "Musical Symbol Null", code: "U+1D159", char: "\uD834\uDD59", desc: "Nota musicale nulla" }
+    ]
+};
+
+const charMap = {
+    zwsp: "\u200B",
+    zwnj: "\u200C",
+    zwj: "\u200D",
+    wj: "\u2060",
+    hair: "\u200A",
+    thin: "\u2009",
+    braille: "\u2800",
+    hangul: "\u3164"
+};
+
+function createCard(item) {
+    return `
+        <div class="char-card" onclick="copyChar('${item.char.replace(/'/g, "\\'")}')">
+            <div class="card-header">
+                <div class="char-name">${item.name}</div>
+                <div class="char-code">${item.code}</div>
+            </div>
+            <div class="char-desc">${item.desc}</div>
+            <div class="char-preview">
+                <span>[</span>
+                <div class="invisible-box"></div>
+                <span>]</span>
+            </div>
+            <div class="copy-hint">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Clicca per copiare
+            </div>
+        </div>
+    `;
+}
+
+function renderCards() {
+    document.getElementById('zero-width-cards').innerHTML = invisibleChars.zeroWidth.map(createCard).join('');
+    document.getElementById('space-cards').innerHTML = invisibleChars.spaces.map(createCard).join('');
+    document.getElementById('control-cards').innerHTML = invisibleChars.control.map(createCard).join('');
+    document.getElementById('directional-cards').innerHTML = invisibleChars.directional.map(createCard).join('');
+    document.getElementById('formatting-cards').innerHTML = invisibleChars.formatting.map(createCard).join('');
+    document.getElementById('special-cards').innerHTML = invisibleChars.special.map(createCard).join('');
+}
+
+function showToast() {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function copyChar(char) {
+    navigator.clipboard.writeText(char).then(showToast);
+}
+
+function generateText() {
+    const text = document.getElementById('gen-text').value;
+    const type = document.getElementById('gen-type').value;
+    const invisChar = charMap[type];
+    
+    if (!text) {
+        document.getElementById('gen-result').innerHTML = '<span class="gen-result-placeholder">Inserisci del testo prima...</span>';
+        return;
+    }
+    
+    const result = text.split('').join(invisChar);
+    document.getElementById('gen-result').textContent = result;
+    document.getElementById('gen-result').dataset.value = result;
+}
+
+function generateMultiple() {
+    const qty = parseInt(document.getElementById('qty-input').value) || 10;
+    const type = document.getElementById('gen-type').value;
+    const invisChar = charMap[type];
+    const result = invisChar.repeat(Math.min(qty, 1000));
+    document.getElementById('gen-result').textContent = `[${qty} caratteri invisibili generati]`;
+    document.getElementById('gen-result').dataset.value = result;
+}
+
+function copyGenerated() {
+    const resultEl = document.getElementById('gen-result');
+    const value = resultEl.dataset.value || resultEl.textContent;
+    if (value && !value.includes('apparirà') && !value.includes('Inserisci')) {
+        navigator.clipboard.writeText(value).then(showToast);
+    }
+}
+
+document.getElementById('gen-text').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') generateText();
+});
+
+const invisibleCharsList = {
+    '\u0009': { name: 'Character Tabulation', code: 'U+0009' },
+    '\u000A': { name: 'Line Feed', code: 'U+000A' },
+    '\u000B': { name: 'Line Tabulation', code: 'U+000B' },
+    '\u000C': { name: 'Form Feed', code: 'U+000C' },
+    '\u000D': { name: 'Carriage Return', code: 'U+000D' },
+    '\u00A0': { name: 'No-Break Space', code: 'U+00A0' },
+    '\u00AD': { name: 'Soft Hyphen', code: 'U+00AD' },
+    '\u034F': { name: 'Combining Grapheme Joiner', code: 'U+034F' },
+    '\u061C': { name: 'Arabic Letter Mark', code: 'U+061C' },
+    '\u115F': { name: 'Hangul Choseong Filler', code: 'U+115F' },
+    '\u1160': { name: 'Hangul Jungseong Filler', code: 'U+1160' },
+    '\u1680': { name: 'Ogham Space Mark', code: 'U+1680' },
+    '\u17B4': { name: 'Khmer Vowel Inherent AQ', code: 'U+17B4' },
+    '\u17B5': { name: 'Khmer Vowel Inherent AA', code: 'U+17B5' },
+    '\u180B': { name: 'Mongolian Free Var Sel 1', code: 'U+180B' },
+    '\u180C': { name: 'Mongolian Free Var Sel 2', code: 'U+180C' },
+    '\u180D': { name: 'Mongolian Free Var Sel 3', code: 'U+180D' },
+    '\u180E': { name: 'Mongolian Vowel Sep', code: 'U+180E' },
+    '\u2000': { name: 'En Quad', code: 'U+2000' },
+    '\u2001': { name: 'Em Quad', code: 'U+2001' },
+    '\u2002': { name: 'En Space', code: 'U+2002' },
+    '\u2003': { name: 'Em Space', code: 'U+2003' },
+    '\u2004': { name: 'Three-Per-Em Space', code: 'U+2004' },
+    '\u2005': { name: 'Four-Per-Em Space', code: 'U+2005' },
+    '\u2006': { name: 'Six-Per-Em Space', code: 'U+2006' },
+    '\u2007': { name: 'Figure Space', code: 'U+2007' },
+    '\u2008': { name: 'Punctuation Space', code: 'U+2008' },
+    '\u2009': { name: 'Thin Space', code: 'U+2009' },
+    '\u200A': { name: 'Hair Space', code: 'U+200A' },
+    '\u200B': { name: 'Zero-Width Space', code: 'U+200B' },
+    '\u200C': { name: 'Zero-Width Non-Joiner', code: 'U+200C' },
+    '\u200D': { name: 'Zero-Width Joiner', code: 'U+200D' },
+    '\u200E': { name: 'Left-to-Right Mark', code: 'U+200E' },
+    '\u200F': { name: 'Right-to-Left Mark', code: 'U+200F' },
+    '\u202A': { name: 'Left-to-Right Embedding', code: 'U+202A' },
+    '\u202B': { name: 'Right-to-Left Embedding', code: 'U+202B' },
+    '\u202C': { name: 'Pop Directional Formatting', code: 'U+202C' },
+    '\u202D': { name: 'Left-to-Right Override', code: 'U+202D' },
+    '\u202E': { name: 'Right-to-Left Override', code: 'U+202E' },
+    '\u202F': { name: 'Narrow No-Break Space', code: 'U+202F' },
+    '\u205F': { name: 'Medium Math Space', code: 'U+205F' },
+    '\u2060': { name: 'Word Joiner', code: 'U+2060' },
+    '\u2061': { name: 'Function Application', code: 'U+2061' },
+    '\u2062': { name: 'Invisible Times', code: 'U+2062' },
+    '\u2063': { name: 'Invisible Separator', code: 'U+2063' },
+    '\u2064': { name: 'Invisible Plus', code: 'U+2064' },
+    '\u2066': { name: 'Left-to-Right Isolate', code: 'U+2066' },
+    '\u2067': { name: 'Right-to-Left Isolate', code: 'U+2067' },
+    '\u2068': { name: 'First Strong Isolate', code: 'U+2068' },
+    '\u2069': { name: 'Pop Directional Isolate', code: 'U+2069' },
+    '\u206A': { name: 'Inhibit Symmetric Swapping', code: 'U+206A' },
+    '\u206B': { name: 'Activate Symmetric Swapping', code: 'U+206B' },
+    '\u206C': { name: 'Inhibit Arabic Form Shaping', code: 'U+206C' },
+    '\u206D': { name: 'Activate Arabic Form Shaping', code: 'U+206D' },
+    '\u206E': { name: 'National Digit Shapes', code: 'U+206E' },
+    '\u206F': { name: 'Nominal Digit Shapes', code: 'U+206F' },
+    '\u2028': { name: 'Line Separator', code: 'U+2028' },
+    '\u2029': { name: 'Paragraph Separator', code: 'U+2029' },
+    '\u2800': { name: 'Braille Pattern Blank', code: 'U+2800' },
+    '\u3000': { name: 'Ideographic Space', code: 'U+3000' },
+    '\u3164': { name: 'Hangul Filler', code: 'U+3164' },
+    '\uFEFF': { name: 'Zero-Width No-Break', code: 'U+FEFF' },
+    '\uFFA0': { name: 'Halfwidth Hangul Filler', code: 'U+FFA0' },
+    '\uFFF9': { name: 'Interlinear Annotation Anchor', code: 'U+FFF9' },
+    '\uFFFA': { name: 'Interlinear Annotation Sep', code: 'U+FFFA' },
+    '\uFFFB': { name: 'Interlinear Annotation Term', code: 'U+FFFB' },
+    '\uFFFC': { name: 'Object Replacement', code: 'U+FFFC' }
+};
+
+function testInvisible() {
+    const text = document.getElementById('test-input').value;
+    const resultEl = document.getElementById('test-result');
+    const visualLen = document.getElementById('visual-length');
+    const realLen = document.getElementById('real-length');
+    const hiddenCount = document.getElementById('hidden-count');
+    
+    if (!text) {
+        resultEl.innerHTML = '<span class="gen-result-placeholder">Inserisci del testo da analizzare...</span>';
+        visualLen.textContent = '0';
+        realLen.textContent = '0';
+        hiddenCount.textContent = '0';
+        return;
+    }
+    
+    const found = {};
+    let totalHidden = 0;
+    
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        if (invisibleCharsList[char]) {
+            if (!found[char]) found[char] = { ...invisibleCharsList[char], count: 0 };
+            found[char].count++;
+            totalHidden++;
+        }
+    }
+    
+    const visibleText = text.replace(/[\u200B-\u200F\u2028-\u202F\u2060-\u2064\uFEFF\u00AD\u034F\u180E\u2800\u3000\u3164\u1160\u2002-\u200A\uFFFC]/g, '');
+    
+    visualLen.textContent = visibleText.length;
+    realLen.textContent = text.length;
+    hiddenCount.textContent = totalHidden;
+    
+    if (Object.keys(found).length === 0) {
+        resultEl.innerHTML = '<span class="test-success">✓ Nessun carattere invisibile trovato</span><br><span style="color: var(--text-secondary); font-size: 13px;">Il testo non contiene caratteri nascosti.</span>';
+    } else {
+        let html = '<div class="test-found"><div class="test-found-title">⚠️ Caratteri invisibili trovati:</div>';
+        for (const char in found) {
+            html += `<span class="test-char-item"><span>${found[char].name}</span><span class="test-char-code">${found[char].code}</span><span>×${found[char].count}</span></span>`;
+        }
+        html += '</div>';
+        resultEl.innerHTML = html;
+    }
+}
+
+document.getElementById('test-input').addEventListener('input', testInvisible);
+document.getElementById('test-input').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') testInvisible();
+});
+
+renderCards();
+</script>
+
+</html>
